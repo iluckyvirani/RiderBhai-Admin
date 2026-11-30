@@ -51,6 +51,8 @@ import type { AdminTab } from './lib/tabs';
 import { SessionSplash } from './components/common/AdminLoading';
 import { useNewDealAlerts } from './hooks/useNewDealAlerts';
 import { NewDealAlertPopup } from './components/common/NewDealAlertPopup';
+import { useNewTourAlerts } from './hooks/useNewTourAlerts';
+import { NewTourAlertPopup } from './components/common/NewTourAlertPopup';
 
 export type { AdminTab };
 
@@ -109,6 +111,7 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
   const { current: dealAlert, dismiss: dismissDealAlert } = useNewDealAlerts(Boolean(adminUser));
+  const { current: tourAlert, dismiss: dismissTourAlert } = useNewTourAlerts(Boolean(adminUser));
 
   useEffect(() => {
     const boot = async () => {
@@ -210,15 +213,30 @@ export function App() {
 
   return (
     <div className="h-screen bg-[#F4F1EA] text-[#1C1C1C] flex font-sans overflow-hidden">
-      {dealAlert && (
-        <NewDealAlertPopup
-          deal={dealAlert}
-          onDismiss={dismissDealAlert}
-          onView={() => {
-            dismissDealAlert();
-            setActiveTab('deals');
-          }}
-        />
+      {(dealAlert || tourAlert) && (
+        <div className="fixed top-4 right-4 z-[80] w-full max-w-sm flex flex-col gap-3">
+          {dealAlert && (
+            <NewDealAlertPopup
+              deal={dealAlert}
+              onDismiss={dismissDealAlert}
+              onView={() => {
+                dismissDealAlert();
+                setActiveTab('deals');
+              }}
+            />
+          )}
+
+          {tourAlert && (
+            <NewTourAlertPopup
+              alert={tourAlert}
+              onDismiss={dismissTourAlert}
+              onView={() => {
+                dismissTourAlert();
+                setActiveTab('agency-tour-posts');
+              }}
+            />
+          )}
+        </div>
       )}
 
       {sidebarOpen && (

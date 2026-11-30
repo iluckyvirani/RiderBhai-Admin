@@ -50,6 +50,7 @@ export type AdminVehicleRow = {
   verificationStatus: VehicleVerification;
   rejectionReason?: string;
   createdAt?: string;
+  deletedAt?: string;
 };
 
 export type AdminDriverRow = {
@@ -73,6 +74,7 @@ export type AdminDriverRow = {
   ownerPhone?: string;
   verificationStatus: VehicleVerification;
   rejectionReason?: string;
+  deletedAt?: string;
 };
 
 export function isListedAdmin(row: { phone?: string; email?: string }) {
@@ -138,6 +140,7 @@ export function mapAdminVehicle(row: any): AdminVehicleRow {
           : 'pending_verification',
     rejectionReason: row.rejection_reason || undefined,
     createdAt: row.created_at || undefined,
+    deletedAt: row.deleted_at || undefined,
   };
 }
 
@@ -170,6 +173,7 @@ export function mapAdminDriver(row: any): AdminDriverRow {
             ? 'blocked'
             : 'pending_verification',
     rejectionReason: row.rejection_reason || undefined,
+    deletedAt: row.deleted_at || undefined,
   };
 }
 

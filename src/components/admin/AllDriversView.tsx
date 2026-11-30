@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { IdCard, Search, MapPin, ChevronRight, Ban, CheckCircle2, ShieldAlert, Tag } from 'lucide-react';
+import { IdCard, Search, MapPin, ChevronRight, Ban, CheckCircle2, ShieldAlert, Tag, Trash2 } from 'lucide-react';
 import { EmptyState } from '../common/EmptyState';
 import { api, getToken } from '../../lib/api';
 import {
@@ -220,6 +220,11 @@ export const AllDriversView: React.FC<{ hideTitle?: boolean; verifiedOnly?: bool
                           <Tag className="w-2.5 h-2.5 text-[#F15A24]" />
                           {driver.displayId || formatDriverId(driver.id)}
                         </span>
+                        {driver.deletedAt && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-red-100 text-red-700 border border-red-300 whitespace-nowrap">
+                            <Trash2 className="w-2.5 h-2.5" /> Deleted by user
+                          </span>
+                        )}
                       </div>
                       <p className="text-[11px] text-[#6B6B6B] font-mono">+91 {driver.phone}</p>
                       <p className="text-[11px] text-[#6B6B6B] truncate">{driver.email}</p>

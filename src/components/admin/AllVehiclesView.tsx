@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Car, Search, ChevronRight, Tag } from 'lucide-react';
+import { Car, Search, ChevronRight, Tag, Trash2 } from 'lucide-react';
 import { EmptyState } from '../common/EmptyState';
 import { api, getToken } from '../../lib/api';
 import {
@@ -168,6 +168,11 @@ export const AllVehiclesView: React.FC<{ hideTitle?: boolean; verifiedOnly?: boo
                     <Tag className="w-2.5 h-2.5 text-[#F15A24]" />
                     {veh.displayId || formatVehicleId(veh.id)}
                   </span>
+                  {veh.deletedAt && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-red-100 text-red-700 border border-red-300 whitespace-nowrap">
+                      <Trash2 className="w-2.5 h-2.5" /> Deleted by user
+                    </span>
+                  )}
                 </div>
                 {veh.year ? (
                   <span className="text-[10px] font-extrabold text-[#6B6B6B] bg-white px-2 py-0.5 rounded-lg border border-[#EBE5D8]">

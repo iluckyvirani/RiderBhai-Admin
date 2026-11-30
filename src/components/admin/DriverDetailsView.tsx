@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, CheckCircle2, XCircle, IdCard, Ban, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, XCircle, IdCard, Ban, ShieldAlert, Trash2 } from 'lucide-react';
 import { api } from '../../lib/api';
 import {
   kycClass,
@@ -65,10 +65,23 @@ export const DriverDetailsView: React.FC<{
             <p className="text-xs font-bold text-[#6B6B6B] mt-0.5">+91 {driver.phone}</p>
             <p className="text-[11px] text-[#6B6B6B]">{driver.email}</p>
           </div>
-          <span className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${kycClass(driver.verificationStatus)}`}>
-            {vehicleStatusLabel(driver.verificationStatus)}
-          </span>
+          <div className="flex flex-col items-end gap-1.5">
+            <span className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${kycClass(driver.verificationStatus)}`}>
+              {vehicleStatusLabel(driver.verificationStatus)}
+            </span>
+            {driver.deletedAt && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-red-100 text-red-700 border border-red-300 whitespace-nowrap">
+                <Trash2 className="w-3 h-3" /> Deleted by user
+              </span>
+            )}
+          </div>
         </div>
+
+        {driver.deletedAt && (
+          <div className="text-[11px] font-bold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-3">
+            This driver was deleted by the user and no longer shows in their account. The record stays here for admin reference.
+          </div>
+        )}
 
         {driver.verificationStatus === 'blocked' && (
           <div className="text-[11px] font-bold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-3 flex items-start gap-2">

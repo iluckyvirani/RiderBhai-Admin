@@ -38,6 +38,23 @@ function tone(c: AudioContext, freq: number, start: number, duration: number, vo
   osc.stop(t0 + duration + 0.05);
 }
 
+/** Two-tone "tun-tun" chime for the admin panel, used when a new tour is posted by any partner/agency. */
+export function playTunTun(repeat = 2) {
+  const c = getCtx();
+  if (!c) return;
+  try {
+    unlock();
+    let t = 0;
+    for (let i = 0; i < repeat; i++) {
+      tone(c, 880, t, 0.16, 0.35, 'sine');
+      tone(c, 659, t + 0.18, 0.22, 0.3, 'sine');
+      t += 0.5;
+    }
+  } catch {
+    // ignore audio failures (autoplay blocked, no audio device, etc.)
+  }
+}
+
 /** Urgent buzzer alert for the admin panel, used when a new Ride Bhai deal/inquiry needs attention. */
 export function playBuzz(repeat = 3) {
   const c = getCtx();

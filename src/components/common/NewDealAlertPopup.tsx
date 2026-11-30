@@ -20,7 +20,7 @@ export const NewDealAlertPopup: React.FC<NewDealAlertPopupProps> = ({ deal, onDi
   }, [deal.id]);
 
   return (
-    <div className="fixed top-4 right-4 z-[80] w-full max-w-sm animate-slide-in-right">
+    <div className="w-full animate-slide-in-right">
       <div className="relative bg-white rounded-3xl shadow-2xl border-2 border-brand-500 overflow-hidden">
         <div className="relative p-4 flex items-start gap-3">
           <div className="w-11 h-11 rounded-2xl bg-brand-100 flex items-center justify-center flex-shrink-0 animate-ring-pulse">

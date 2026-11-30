@@ -13,6 +13,7 @@ import {
   Gift,
   CheckCircle2,
   Clock,
+  Trash2,
 } from 'lucide-react';
 import { api } from '../../lib/api';
 import {
@@ -372,9 +373,16 @@ export function UserProfileModal({
                       <p className="text-[10px] font-extrabold uppercase text-[#8A8478] inline-flex items-center gap-1">
                         <IdCard className="h-3.5 w-3.5" /> Driver {i + 1}
                       </p>
-                      <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${kycClass(driver.verificationStatus)}`}>
-                        {vehicleStatusLabel(driver.verificationStatus)}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {driver.deletedAt && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-red-100 text-red-700 border border-red-300 whitespace-nowrap">
+                            <Trash2 className="w-2.5 h-2.5" /> Deleted by user
+                          </span>
+                        )}
+                        <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${kycClass(driver.verificationStatus)}`}>
+                          {vehicleStatusLabel(driver.verificationStatus)}
+                        </span>
+                      </div>
                     </div>
                     <p className="text-sm font-extrabold">{driver.name}</p>
                     <p className="text-xs font-bold text-[#6B6B6B]">
@@ -416,9 +424,16 @@ export function UserProfileModal({
                         <span className="inline-block rounded-xl bg-[#1C1C1C] px-2 py-1 font-mono text-[10px] font-extrabold text-white">
                           {veh.plate}
                         </span>
-                        <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${kycClass(veh.verificationStatus)}`}>
-                          {vehicleStatusLabel(veh.verificationStatus)}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          {veh.deletedAt && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-red-100 text-red-700 border border-red-300 whitespace-nowrap">
+                              <Trash2 className="w-2.5 h-2.5" /> Deleted by user
+                            </span>
+                          )}
+                          <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${kycClass(veh.verificationStatus)}`}>
+                            {vehicleStatusLabel(veh.verificationStatus)}
+                          </span>
+                        </div>
                       </div>
                       <p className="text-sm font-extrabold">
                         {veh.make} {veh.model}
