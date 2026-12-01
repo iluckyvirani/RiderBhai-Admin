@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { CreditCard, Search, Sparkles, Tag, CheckCircle2, Clock, AlertCircle } from 'lucide-react';
+import { CreditCard, Search, Sparkles, Tag, CheckCircle2, Clock, AlertCircle, Loader2 } from 'lucide-react';
 import { api, getToken } from '../../lib/api';
 import { formatUserId } from '../../lib/displayId';
 import { AdminPageSkeleton } from '../common/AdminLoading';
@@ -46,6 +46,7 @@ export const PlanSubscribersView: React.FC<{ initialFilter?: 'all' | 'active' | 
   const [rows, setRows] = useState<SubscriberRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [togglingId, setTogglingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!getToken()) {
@@ -70,6 +71,20 @@ export const PlanSubscribersView: React.FC<{ initialFilter?: 'all' | 'active' | 
   useEffect(() => {
     load();
   }, [load]);
+
+  const toggleAutoPay = async (sub: SubscriberRow) => {
+    const next = !sub.auto_pay;
+    setTogglingId(sub.id);
+    setError('');
+    try {
+      await api(`/admin/subscriptions/${sub.id}/auto-pay`, { method: 'POST', json: { enabled: next } });
+      setRows((prev) => prev.map((r) => (r.id === sub.id ? { ...r, auto_pay: next } : r)));
+    } catch (err: any) {
+      setError(err?.message || 'Could not update Auto-Pay.');
+    } finally {
+      setTogglingId(null);
+    }
+  };
 
   const q = search.trim().toLowerCase();
   const filtered = rows.filter((row) => {
@@ -227,16 +242,24 @@ export const PlanSubscribersView: React.FC<{ initialFilter?: 'all' | 'active' | 
                       </span>
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap">
-                      {sub.auto_pay ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#EBF7EE] text-[#00A86B] border border-[#BDE8C7] shadow-2xs">
+                      <button
+                        type="button"
+                        onClick={() => toggleAutoPay(sub)}
+                        disabled={togglingId === sub.id}
+                        title={sub.auto_pay ? 'Disable Auto-Pay for this user' : 'Enable Auto-Pay for this user'}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold border transition disabled:opacity-60 ${
+                          sub.auto_pay
+                            ? 'bg-[#EBF7EE] text-[#00A86B] border-[#BDE8C7] hover:bg-[#DFF3E6]'
+                            : 'bg-[#FAF6EE] text-[#8A8478] border-[#EBE5D8] hover:bg-[#F2EEE4]'
+                        }`}
+                      >
+                        {togglingId === sub.id ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : sub.auto_pay ? (
                           <span className="w-1.5 h-1.5 rounded-full bg-[#00A86B] animate-pulse"></span>
-                          Auto-Pay ON
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FAF6EE] text-[#8A8478] border border-[#EBE5D8]">
-                          Off
-                        </span>
-                      )}
+                        ) : null}
+                        {sub.auto_pay ? 'Auto-Pay ON' : 'Off'}
+                      </button>
                     </td>
                     <td className="py-3.5 px-4 text-[#6B6B6B] whitespace-nowrap">
                       {when(sub.purchased_at)}

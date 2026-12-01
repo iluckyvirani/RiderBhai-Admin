@@ -107,7 +107,7 @@ export const VehicleDetailsView: React.FC<{
         </div>
 
         <div className="rounded-2xl bg-[#FAF6EE] border border-[#EBE5D8] p-3">
-          <p className="text-[10px] font-extrabold uppercase text-[#8A8478]">Owner</p>
+          <p className="text-[10px] font-extrabold uppercase text-[#8A8478]">Account owner (Ride Bhai partner)</p>
           <p className="text-sm font-extrabold text-[#1C1C1C] mt-1">{vehicle.ownerName}</p>
           <p className="text-[11px] text-[#6B6B6B] font-mono">+91 {vehicle.ownerPhone}</p>
           {vehicle.ownerEmail && <p className="text-[11px] text-[#6B6B6B]">{vehicle.ownerEmail}</p>}
@@ -117,9 +117,18 @@ export const VehicleDetailsView: React.FC<{
           </span>
         </div>
 
+        {vehicle.ownerContactNumber && (
+          <div className="rounded-2xl bg-[#FAF6EE] border border-[#EBE5D8] p-3">
+            <p className="text-[10px] font-extrabold uppercase text-[#8A8478]">Vehicle owner's contact (if different)</p>
+            <p className="text-sm font-extrabold text-[#1C1C1C] mt-1 font-mono">+91 {vehicle.ownerContactNumber}</p>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <DocumentPreview label="RC document" src={vehicle.rcDocument} />
           <DocumentPreview label="Insurance" src={vehicle.insuranceDocument} />
+          <DocumentPreview label="Vehicle owner's Aadhaar (front)" src={vehicle.ownerAadhaarFront} />
+          <DocumentPreview label="Vehicle owner's Aadhaar (back)" src={vehicle.ownerAadhaarBack} />
         </div>
 
         {error && <p className="text-[11px] font-bold text-red-600 bg-red-50 p-2.5 rounded-2xl">{error}</p>}

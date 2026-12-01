@@ -128,8 +128,10 @@ export const DriverDetailsView: React.FC<{
         </span>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <DocumentPreview label="Driving licence" src={driver.dlDoc} />
-          <DocumentPreview label="Driver Aadhaar" src={driver.aadhaarDoc} />
+          <DocumentPreview label="Driving licence (front)" src={driver.dlDoc} />
+          <DocumentPreview label="Driving licence (back)" src={driver.dlDocBack} />
+          <DocumentPreview label="Driver Aadhaar (front)" src={driver.aadhaarDoc} />
+          <DocumentPreview label="Driver Aadhaar (back)" src={driver.aadhaarDocBack} />
           <DocumentPreview label="Driver selfie" src={driver.selfieDoc} />
         </div>
 

@@ -39,6 +39,9 @@ export type AdminVehicleRow = {
   rcNumber?: string;
   rcDocument?: string;
   insuranceDocument?: string;
+  ownerAadhaarFront?: string;
+  ownerAadhaarBack?: string;
+  ownerContactNumber?: string;
   currentCity?: string;
   availability: string;
   toCity?: string;
@@ -68,8 +71,10 @@ export type AdminDriverRow = {
   agencyName?: string;
   selfieDoc?: string;
   aadhaarDoc?: string;
+  aadhaarDocBack?: string;
   dlNumber?: string;
   dlDoc?: string;
+  dlDocBack?: string;
   ownerName?: string;
   ownerPhone?: string;
   verificationStatus: VehicleVerification;
@@ -124,6 +129,9 @@ export function mapAdminVehicle(row: any): AdminVehicleRow {
     rcNumber: row.rc_number || undefined,
     rcDocument: row.rc_document || undefined,
     insuranceDocument: row.insurance_document || undefined,
+    ownerAadhaarFront: row.owner_aadhaar_front || undefined,
+    ownerAadhaarBack: row.owner_aadhaar_back || undefined,
+    ownerContactNumber: row.owner_contact_number || undefined,
     currentCity: row.current_city || undefined,
     availability: row.availability || 'citywide',
     toCity: row.to_city || undefined,
@@ -160,8 +168,10 @@ export function mapAdminDriver(row: any): AdminDriverRow {
     agencyName: row.agency_name || undefined,
     selfieDoc: row.selfie_doc || undefined,
     aadhaarDoc: row.aadhaar_doc || undefined,
+    aadhaarDocBack: row.aadhaar_doc_back || undefined,
     dlNumber: row.dl_number || undefined,
     dlDoc: row.dl_doc || undefined,
+    dlDocBack: row.dl_doc_back || undefined,
     ownerName: row.owner_name || undefined,
     ownerPhone: row.owner_phone || undefined,
     verificationStatus:
