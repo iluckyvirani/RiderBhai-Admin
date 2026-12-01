@@ -135,7 +135,8 @@ export const UserKycQueue: React.FC<{ hideTitle?: boolean }> = ({ hideTitle }) =
               </span>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <DocumentPreview label="Aadhaar" src={user.aadhaarDoc} />
+              <DocumentPreview label="Aadhaar (front)" src={user.aadhaarDoc} />
+              <DocumentPreview label="Aadhaar (back)" src={user.aadhaarDocBack} />
               <DocumentPreview label="Selfie" src={user.selfieDoc} emptyText={user.selfieName || 'Not uploaded'} />
             </div>
 

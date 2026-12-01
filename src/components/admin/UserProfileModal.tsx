@@ -44,6 +44,7 @@ type ProfileUser = {
   agency_name?: string;
   gst_number?: string;
   aadhaar_doc?: string;
+  aadhaar_doc_back?: string;
   selfie_doc?: string;
   profile_status: string;
   is_blocked?: boolean;
@@ -303,7 +304,8 @@ export function UserProfileModal({
                     {kycLabel(user.profile_status)}
                   </span>
                   <div className="grid grid-cols-2 gap-2 pt-1">
-                    <DocumentPreview label="Aadhaar" src={user.aadhaar_doc} />
+                    <DocumentPreview label="Aadhaar (front)" src={user.aadhaar_doc} />
+                    <DocumentPreview label="Aadhaar (back)" src={user.aadhaar_doc_back} />
                     <DocumentPreview label="Selfie" src={user.selfie_doc} />
                   </div>
                 </div>

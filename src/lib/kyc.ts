@@ -6,6 +6,7 @@ export type KycUser = {
   agencyName?: string;
   gstNumber?: string;
   aadhaarDoc?: string;
+  aadhaarDocBack?: string;
   selfieDoc?: string;
   selfieName?: string;
   city?: string;
@@ -30,6 +31,7 @@ export function mapKycUser(row: any): KycUser {
     agencyName: row.agency_name || undefined,
     gstNumber: row.gst_number || undefined,
     aadhaarDoc: row.aadhaar_doc || undefined,
+    aadhaarDocBack: row.aadhaar_doc_back || undefined,
     selfieDoc: row.selfie_doc || undefined,
     selfieName: row.selfie_name || undefined,
     city: row.city || undefined,

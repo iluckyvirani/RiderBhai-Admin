@@ -46,6 +46,7 @@ export const PlanSubscribersView: React.FC<{ initialFilter?: 'all' | 'active' | 
   const [rows, setRows] = useState<SubscriberRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -76,9 +77,24 @@ export const PlanSubscribersView: React.FC<{ initialFilter?: 'all' | 'active' | 
     const next = !sub.auto_pay;
     setTogglingId(sub.id);
     setError('');
+    setNotice('');
     try {
-      await api(`/admin/subscriptions/${sub.id}/auto-pay`, { method: 'POST', json: { enabled: next } });
+      const result = await api<{ mandateCancelled?: boolean; mandateError?: string }>(
+        `/admin/subscriptions/${sub.id}/auto-pay`,
+        { method: 'POST', json: { enabled: next } }
+      );
       setRows((prev) => prev.map((r) => (r.id === sub.id ? { ...r, auto_pay: next } : r)));
+      if (!next) {
+        if (result?.mandateCancelled) {
+          setNotice('Auto-Pay disabled and the real UPI AutoPay mandate was cancelled on Razorpay — no charge next cycle.');
+        } else if (result?.mandateError) {
+          setError(
+            `Auto-Pay flag turned off, but the Razorpay mandate could NOT be cancelled (${result.mandateError}). Razorpay may still charge this user next cycle unless they cancel it from their own UPI app.`
+          );
+        } else {
+          setNotice('Auto-Pay disabled. This subscription had no linked UPI AutoPay mandate, so there was nothing to cancel on Razorpay.');
+        }
+      }
     } catch (err: any) {
       setError(err?.message || 'Could not update Auto-Pay.');
     } finally {
@@ -164,6 +180,7 @@ export const PlanSubscribersView: React.FC<{ initialFilter?: 'all' | 'active' | 
       </div>
 
       {error && <p className="text-xs font-bold text-red-600 bg-red-50 p-3 rounded-2xl">{error}</p>}
+      {notice && <p className="text-xs font-bold text-[#00A86B] bg-[#EBF7EE] border border-[#BDE8C7] p-3 rounded-2xl">{notice}</p>}
       {loading && <AdminPageSkeleton variant="table" rows={6} />}
 
       {!loading && filtered.length === 0 && (
