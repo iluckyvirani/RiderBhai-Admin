@@ -8,6 +8,8 @@ export type AdminUserRow = {
   agencyName?: string;
   profileStatus: 'incomplete' | 'pending_verification' | 'verified' | 'rejected';
   hasPlan: boolean;
+  activeSubscriptionId?: string;
+  autoPay?: boolean;
   isDriver: boolean;
   vehicleCount: number;
   isBlocked: boolean;
@@ -99,6 +101,8 @@ export function mapAdminUser(row: any): AdminUserRow {
     agencyName: row.agency_name || undefined,
     profileStatus: row.profile_status,
     hasPlan: Boolean(row.has_plan),
+    activeSubscriptionId: row.active_subscription_id || undefined,
+    autoPay: Boolean(row.auto_pay),
     isDriver: Boolean(row.is_driver),
     vehicleCount: Number(row.vehicle_count || 0),
     isBlocked: Boolean(row.is_blocked),

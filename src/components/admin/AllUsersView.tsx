@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Users, Search, MapPin, ShieldCheck, Eye, Pencil, Trash2, Ban, CheckCircle, ShieldAlert, Tag, Landmark } from 'lucide-react';
+import { Users, Search, MapPin, ShieldCheck, Eye, Pencil, Trash2, Ban, CheckCircle, ShieldAlert, Tag, Landmark, Loader2 } from 'lucide-react';
 import { EmptyState } from '../common/EmptyState';
 import { api, getToken } from '../../lib/api';
 import { isListedAdmin, kycClass, kycLabel, mapAdminUser, type AdminUserRow } from '../../lib/directory';
@@ -20,6 +20,8 @@ export const AllUsersView: React.FC<{ verifiedOnly?: boolean }> = ({ verifiedOnl
   const [blockUser, setBlockUser] = useState<AdminUserRow | null>(null);
   const [blockReason, setBlockReason] = useState('');
   const [blocking, setBlocking] = useState(false);
+  const [togglingAutoPayId, setTogglingAutoPayId] = useState<string | null>(null);
+  const [notice, setNotice] = useState('');
 
   const load = useCallback(async () => {
     if (!getToken()) {
@@ -104,6 +106,36 @@ export const AllUsersView: React.FC<{ verifiedOnly?: boolean }> = ({ verifiedOnl
     }
   };
 
+  const toggleAutoPay = async (user: AdminUserRow) => {
+    if (!user.activeSubscriptionId) return;
+    const next = !user.autoPay;
+    setTogglingAutoPayId(user.id);
+    setError('');
+    setNotice('');
+    try {
+      const result = await api<{ mandateCancelled?: boolean; mandateError?: string }>(
+        `/admin/subscriptions/${user.activeSubscriptionId}/auto-pay`,
+        { method: 'POST', json: { enabled: next } }
+      );
+      setRows((prev) => prev.map((row) => (row.id === user.id ? { ...row, autoPay: next } : row)));
+      if (!next) {
+        if (result?.mandateCancelled) {
+          setNotice(`Auto-Pay disabled for ${user.name || user.phone} and their UPI AutoPay mandate was cancelled on Razorpay — no charge next cycle.`);
+        } else if (result?.mandateError) {
+          setError(
+            `Auto-Pay flag turned off for ${user.name || user.phone}, but the Razorpay mandate could NOT be cancelled (${result.mandateError}). They may still be charged next cycle unless they cancel it from their own UPI app.`
+          );
+        } else {
+          setNotice(`Auto-Pay disabled for ${user.name || user.phone}. This plan had no linked UPI AutoPay mandate, so there was nothing to cancel on Razorpay.`);
+        }
+      }
+    } catch (err: any) {
+      setError(err?.message || 'Could not update Auto-Pay.');
+    } finally {
+      setTogglingAutoPayId(null);
+    }
+  };
+
   const filtered = rows.filter((user) => {
     if (verifiedOnly && user.profileStatus !== 'verified') return false;
     const q = searchTerm.toLowerCase();
@@ -160,6 +192,7 @@ export const AllUsersView: React.FC<{ verifiedOnly?: boolean }> = ({ verifiedOnl
       </div>
 
       {error && <p className="text-xs font-bold text-red-600 bg-red-50 p-3 rounded-2xl">{error}</p>}
+      {notice && <p className="text-xs font-bold text-[#00A86B] bg-[#EBF7EE] border border-[#BDE8C7] p-3 rounded-2xl">{notice}</p>}
       {loading && <AdminPageSkeleton variant="table" rows={6} />}
       {!loading && filtered.length === 0 && (
         <EmptyState
@@ -262,7 +295,33 @@ export const AllUsersView: React.FC<{ verifiedOnly?: boolean }> = ({ verifiedOnl
                   </span>
                 </td>
                 <td className="py-3.5 px-4 font-extrabold">
-                  {user.hasPlan ? <span className="text-[#00A86B]">Active</span> : <span className="text-[#B8B2A6]">None</span>}
+                  {user.hasPlan ? (
+                    <div className="space-y-1">
+                      <span className="text-[#00A86B]">Active</span>
+                      {user.activeSubscriptionId && (
+                        <button
+                          type="button"
+                          onClick={() => toggleAutoPay(user)}
+                          disabled={togglingAutoPayId === user.id}
+                          title={user.autoPay ? 'Disable Auto-Pay for this user' : 'Enable Auto-Pay for this user'}
+                          className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold border transition disabled:opacity-60 whitespace-nowrap ${
+                            user.autoPay
+                              ? 'bg-[#EBF7EE] text-[#00A86B] border-[#BDE8C7] hover:bg-[#DFF3E6]'
+                              : 'bg-[#FAF6EE] text-[#8A8478] border-[#EBE5D8] hover:bg-[#F2EEE4]'
+                          }`}
+                        >
+                          {togglingAutoPayId === user.id ? (
+                            <Loader2 className="w-2.5 h-2.5 animate-spin" />
+                          ) : user.autoPay ? (
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#00A86B] animate-pulse"></span>
+                          ) : null}
+                          {user.autoPay ? 'Auto-Pay ON' : 'Auto-Pay Off'}
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <span className="text-[#B8B2A6]">None</span>
+                  )}
                 </td>
                 <td className="py-3.5 px-4 text-[#6B6B6B]">
                   {user.createdAt ? new Date(user.createdAt).toLocaleDateString('en-IN') : '—'}
