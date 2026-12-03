@@ -135,7 +135,7 @@ export const AllCarListingsView: React.FC<{ liveOnly?: boolean }> = () => {
                   : `Currently in ${selected.currentCity} · All India`
               }
             />
-            <Detail label="Price" value={money(selected.fullCarPrice)} />
+            <Detail label="Price" value={selected.fullCarPrice > 0 ? money(selected.fullCarPrice) : 'Send quotation'} />
             <Detail label="Seats" value={`${selected.seats} seater`} />
             <Detail label="Fuel" value={selected.fuelType || '—'} />
             <Detail label="Color" value={selected.color || '—'} />
@@ -285,7 +285,9 @@ export const AllCarListingsView: React.FC<{ liveOnly?: boolean }> = () => {
                       </span>
                     </td>
                     <td className="py-3.5 px-4 font-bold text-[#1C1C1C]">{c.partnerName || '—'}</td>
-                    <td className="py-3.5 px-4 font-extrabold text-[#F15A24] whitespace-nowrap">{money(c.fullCarPrice)}</td>
+                    <td className="py-3.5 px-4 font-extrabold text-[#F15A24] whitespace-nowrap">
+                      {c.fullCarPrice > 0 ? money(c.fullCarPrice) : 'Quotation'}
+                    </td>
                     <td className="py-3.5 px-4 text-[#6B6B6B] whitespace-nowrap text-[11px]">
                       {stamp(c.bookingDate, c.bookingTime)} → {stamp(c.availableTillDate, c.availableTillTime)}
                     </td>

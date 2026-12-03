@@ -14,6 +14,8 @@ import {
   CheckCircle2,
   Clock,
   Trash2,
+  Star,
+  Pencil,
 } from 'lucide-react';
 import { api } from '../../lib/api';
 import {
@@ -27,7 +29,8 @@ import {
 } from '../../lib/directory';
 import { mapDeal, type Deal } from '../../lib/deals';
 import { mapCarListing, mapTourListing } from '../../lib/listings';
-import { AdminPageSkeleton } from '../common/AdminLoading';
+import { mapAdminRating, type AdminRatingRow } from '../../lib/ratings';
+import { AdminPageSkeleton, ButtonSpinner } from '../common/AdminLoading';
 import { EmptyState } from '../common/EmptyState';
 import { DocumentPreview } from '../common/DocumentPreview';
 import { DriverDetailsView } from './DriverDetailsView';
@@ -50,6 +53,8 @@ type ProfileUser = {
   is_blocked?: boolean;
   blocked_reason?: string;
   created_at?: string;
+  rating?: number;
+  rating_count?: number;
 };
 
 type Bank = {
@@ -107,9 +112,10 @@ type ProfilePayload = {
   bank: Bank | null;
   referredBy: { id: string; name: string; phone: string; display_id?: string } | null;
   referrals: ReferredUser[];
+  ratingsReceived?: any[];
 };
 
-type Tab = 'overview' | 'drivers' | 'cars' | 'posts' | 'tours' | 'bank' | 'deals' | 'payments' | 'refer';
+type Tab = 'overview' | 'drivers' | 'cars' | 'posts' | 'tours' | 'bank' | 'deals' | 'payments' | 'refer' | 'rating';
 
 const REFER_REASON_LABEL: Record<ReferralEarning['reason'], string> = {
   kyc_verified: 'KYC verified',
@@ -156,6 +162,13 @@ export function UserProfileModal({
   const [selectedDriverId, setSelectedDriverId] = useState<string | null>(null);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
   const [selectedCarPostId, setSelectedCarPostId] = useState<string | null>(null);
+  const [ratings, setRatings] = useState<AdminRatingRow[]>([]);
+  const [editRatingId, setEditRatingId] = useState<string | null>(null);
+  const [editStars, setEditStars] = useState(5);
+  const [ratingSaving, setRatingSaving] = useState(false);
+  const [deleteRatingId, setDeleteRatingId] = useState<string | null>(null);
+  const [ratingDeleting, setRatingDeleting] = useState(false);
+  const [ratingError, setRatingError] = useState('');
 
   useEffect(() => {
     setLoading(true);
@@ -164,10 +177,48 @@ export function UserProfileModal({
     setSelectedVehicleId(null);
     setSelectedCarPostId(null);
     api<ProfilePayload>(`/admin/users/${userId}`)
-      .then(setData)
+      .then((payload) => {
+        setData(payload);
+        setRatings((payload.ratingsReceived || []).map(mapAdminRating));
+      })
       .catch((err: any) => setError(err?.message || 'Could not load profile.'))
       .finally(() => setLoading(false));
   }, [userId]);
+
+  const startEditRating = (row: AdminRatingRow) => {
+    setEditRatingId(row.id);
+    setEditStars(row.stars);
+    setRatingError('');
+  };
+
+  const saveRatingEdit = async (id: string) => {
+    setRatingSaving(true);
+    setRatingError('');
+    try {
+      const row = await api<any>(`/admin/ratings/${id}`, { method: 'PATCH', json: { stars: editStars } });
+      setRatings((prev) => prev.map((r) => (r.id === id ? { ...r, stars: Number(row.stars) } : r)));
+      setEditRatingId(null);
+    } catch (err: any) {
+      setRatingError(err?.message || 'Could not update this review.');
+    } finally {
+      setRatingSaving(false);
+    }
+  };
+
+  const confirmDeleteRating = async () => {
+    if (!deleteRatingId) return;
+    setRatingDeleting(true);
+    setRatingError('');
+    try {
+      await api(`/admin/ratings/${deleteRatingId}`, { method: 'DELETE' });
+      setRatings((prev) => prev.filter((r) => r.id !== deleteRatingId));
+      setDeleteRatingId(null);
+    } catch (err: any) {
+      setRatingError(err?.message || 'Could not delete this review.');
+    } finally {
+      setRatingDeleting(false);
+    }
+  };
 
   const user = data?.user;
 
@@ -251,6 +302,7 @@ export function UserProfileModal({
               ['deals', 'Deals'],
               ['payments', 'Plans'],
               ['refer', 'Refer'],
+              ['rating', 'Rating'],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -504,7 +556,9 @@ export function UserProfileModal({
                     <div className="grid grid-cols-2 gap-2">
                       <div className="rounded-2xl bg-[#FAF6EE] border border-[#EBE5D8] p-2.5">
                         <p className="text-[10px] font-extrabold uppercase text-[#8A8478]">Price</p>
-                        <p className="text-xs font-extrabold mt-0.5">{money(selectedCarPost.fullCarPrice)}</p>
+                        <p className="text-xs font-extrabold mt-0.5">
+                          {selectedCarPost.fullCarPrice > 0 ? money(selectedCarPost.fullCarPrice) : 'Send quotation'}
+                        </p>
                       </div>
                       <div className="rounded-2xl bg-[#FAF6EE] border border-[#EBE5D8] p-2.5">
                         <p className="text-[10px] font-extrabold uppercase text-[#8A8478]">Seats</p>
@@ -563,7 +617,9 @@ export function UserProfileModal({
                       {' · '}{car.status}
                     </p>
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-extrabold text-[#F15A24]">{money(car.fullCarPrice)}</p>
+                      <p className="text-xs font-extrabold text-[#F15A24]">
+                        {car.fullCarPrice > 0 ? money(car.fullCarPrice) : 'Quotation'}
+                      </p>
                       <span className="text-[11px] font-extrabold text-[#F15A24] inline-flex items-center gap-0.5">
                         View details <ChevronRight className="w-4 h-4" />
                       </span>
@@ -719,8 +775,128 @@ export function UserProfileModal({
               </div>
             </div>
           )}
+
+          {!loading && user && tab === 'rating' && (
+            <div className="space-y-3">
+              <div className="rounded-3xl border border-[#EBE5D8] bg-[#FAF6EE] p-4 flex items-center justify-between">
+                <div>
+                  <p className="text-[10px] font-extrabold uppercase text-[#8A8478]">Current rating</p>
+                  <p className="text-sm font-extrabold text-[#1C1C1C] mt-0.5 flex items-center gap-1">
+                    <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                    {user.rating_count ? `${Number(user.rating || 0).toFixed(1)} (${user.rating_count})` : 'New'}
+                  </p>
+                </div>
+                <span className="text-[10px] font-bold text-[#6B6B6B]">
+                  {ratings.length} review{ratings.length === 1 ? '' : 's'} about this user
+                </span>
+              </div>
+
+              {ratingError && <p className="text-xs font-bold text-red-600 bg-red-50 p-3 rounded-2xl">{ratingError}</p>}
+
+              {ratings.length === 0 ? (
+                <Empty text="No one has rated this user yet." />
+              ) : (
+                <div className="space-y-2.5">
+                  {ratings.map((row) => (
+                    <div key={row.id} className="rounded-2xl border border-[#EBE5D8] bg-white p-3.5 space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-extrabold uppercase text-[#8A8478]">
+                            Rated by {row.raterName || 'User'}
+                          </p>
+                          <p className="text-[11px] font-bold text-[#6B6B6B] truncate">
+                            +91 {row.raterPhone} · {row.dealTitle || (row.listingType === 'tour' ? 'Tour deal' : 'Car deal')}
+                          </p>
+                        </div>
+                        <span className="text-[10px] font-bold text-[#9E9E9E] whitespace-nowrap">{when(row.createdAt)}</span>
+                      </div>
+
+                      {editRatingId === row.id ? (
+                        <div className="flex items-center gap-2">
+                          {[1, 2, 3, 4, 5].map((n) => (
+                            <button key={n} type="button" onClick={() => setEditStars(n)} className="active-press">
+                              <Star className={`w-5 h-5 ${n <= editStars ? 'fill-amber-400 text-amber-400' : 'text-[#D8D2C4]'}`} />
+                            </button>
+                          ))}
+                          <div className="flex-1" />
+                          <button
+                            type="button"
+                            onClick={() => setEditRatingId(null)}
+                            className="px-2.5 py-1.5 rounded-xl bg-[#FAF6EE] text-[11px] font-extrabold"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            disabled={ratingSaving}
+                            onClick={() => saveRatingEdit(row.id)}
+                            className="px-2.5 py-1.5 rounded-xl bg-[#F15A24] text-white text-[11px] font-extrabold disabled:opacity-60 flex items-center gap-1"
+                          >
+                            {ratingSaving ? <ButtonSpinner /> : 'Save'}
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-0.5">
+                            {[1, 2, 3, 4, 5].map((n) => (
+                              <Star key={n} className={`w-4 h-4 ${n <= row.stars ? 'fill-amber-400 text-amber-400' : 'text-[#D8D2C4]'}`} />
+                            ))}
+                            <span className="text-[11px] font-extrabold text-[#6B6B6B] ml-1">({row.stars}/5)</span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => startEditRating(row)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#EBE5D8] bg-white px-2 py-1 text-[11px] font-extrabold hover:border-[#F15A24] hover:text-[#F15A24]"
+                            >
+                              <Pencil className="w-3.5 h-3.5" /> Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteRatingId(row.id)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2 py-1 text-[11px] font-extrabold text-red-600 hover:bg-red-600 hover:text-white"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" /> Delete
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
+
+      {deleteRatingId && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/55 p-4">
+          <div className="w-full max-w-md space-y-3 rounded-3xl bg-white p-5">
+            <h3 className="text-sm font-extrabold">Delete this review?</h3>
+            <p className="text-xs font-medium text-[#6B6B6B]">
+              This permanently removes the rating. This user's average rating will recalculate without it.
+            </p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={confirmDeleteRating}
+                disabled={ratingDeleting}
+                className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-red-600 py-2.5 text-xs font-extrabold text-white disabled:opacity-60"
+              >
+                {ratingDeleting ? <><ButtonSpinner /> Deleting</> : 'Delete review'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setDeleteRatingId(null)}
+                className="flex-1 rounded-2xl bg-[#FAF6EE] py-2.5 text-xs font-extrabold"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Users, Search, MapPin, ShieldCheck, Eye, Pencil, Trash2, Ban, CheckCircle, ShieldAlert, Tag, Landmark, Loader2 } from 'lucide-react';
+import { Users, Search, MapPin, ShieldCheck, Eye, Pencil, Trash2, Ban, CheckCircle, ShieldAlert, Tag, Landmark, Loader2, Star } from 'lucide-react';
 import { EmptyState } from '../common/EmptyState';
 import { api, getToken } from '../../lib/api';
 import { isListedAdmin, kycClass, kycLabel, mapAdminUser, type AdminUserRow } from '../../lib/directory';
@@ -220,6 +220,7 @@ export const AllUsersView: React.FC<{ verifiedOnly?: boolean }> = ({ verifiedOnl
               <th className="py-3 px-4">Bank details</th>
               <th className="py-3 px-4">KYC</th>
               <th className="py-3 px-4">Plan</th>
+              <th className="py-3 px-4">Rating</th>
               <th className="py-3 px-4">Joined</th>
               <th className="py-3 px-4 text-right">Actions</th>
             </tr>
@@ -321,6 +322,20 @@ export const AllUsersView: React.FC<{ verifiedOnly?: boolean }> = ({ verifiedOnl
                     </div>
                   ) : (
                     <span className="text-[#B8B2A6]">None</span>
+                  )}
+                </td>
+                <td className="py-3.5 px-4 font-extrabold">
+                  {user.ratingCount ? (
+                    <span className="inline-flex items-center gap-1 text-amber-600">
+                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                      {Number(user.rating || 0).toFixed(1)}
+                      <span className="text-[#8A8478] font-bold">({user.ratingCount})</span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-amber-600">
+                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                      New
+                    </span>
                   )}
                 </td>
                 <td className="py-3.5 px-4 text-[#6B6B6B]">

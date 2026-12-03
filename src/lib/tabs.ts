@@ -12,6 +12,7 @@ export type AdminTab =
   | 'banners'
   | 'referrals'
   | 'deals'
+  | 'ratings'
   | 'chats'
   | 'plans'
   | 'subscribers'

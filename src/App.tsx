@@ -24,6 +24,7 @@ import {
   Gift,
   Images,
   Layers,
+  Star,
 } from 'lucide-react';
 import { Logo } from './components/common/Logo';
 import { AdminLoginPage } from './components/auth/AdminLoginPage';
@@ -36,6 +37,7 @@ import { HotelsManager } from './components/admin/HotelsManager';
 import { BannersManager } from './components/admin/BannersManager';
 import { ReferralsManager } from './components/admin/ReferralsManager';
 import { AllUsersView } from './components/admin/AllUsersView';
+import { RatingsReviewsView } from './components/admin/RatingsReviewsView';
 import { AllDriversView } from './components/admin/AllDriversView';
 import { AllVehiclesView } from './components/admin/AllVehiclesView';
 import { CarCatalogView } from './components/admin/CarCatalogView';
@@ -78,6 +80,7 @@ const ADMIN_TABS: AdminTab[] = [
   'banners',
   'referrals',
   'deals',
+  'ratings',
   'chats',
   'support-tickets',
   'plans',
@@ -179,6 +182,7 @@ export function App() {
     { id: 'banners', label: 'Promo banners', icon: Images },
     { id: 'referrals', label: 'Refer & Earn', icon: Gift },
     { id: 'deals', label: 'Inquiries', icon: Phone },
+    { id: 'ratings', label: 'Ratings & Reviews', icon: Star },
     { id: 'chats', label: 'Direct chats', icon: MessageCircle },
     { id: 'support-tickets', label: 'Support tickets', icon: LifeBuoy },
     { id: 'plans', label: 'Plans', icon: Sparkles },
@@ -202,6 +206,7 @@ export function App() {
     banners: 'Promo banners',
     referrals: 'Refer & Earn',
     deals: 'Inquiries',
+    ratings: 'Ratings & Reviews',
     chats: 'Direct chats',
     'support-tickets': 'Support & help tickets',
     plans: 'Plans',
@@ -352,6 +357,7 @@ export function App() {
               {activeTab === 'banners' && <BannersManager />}
               {activeTab === 'referrals' && <ReferralsManager />}
               {activeTab === 'deals' && <InquiriesDesk />}
+              {activeTab === 'ratings' && <RatingsReviewsView />}
               {activeTab === 'chats' && <AdminChatsView />}
               {activeTab === 'support-tickets' && <SupportTicketsView />}
               {activeTab === 'plans' && <PlansCatalogView />}
