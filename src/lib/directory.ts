@@ -14,6 +14,8 @@ export type AdminUserRow = {
   vehicleCount: number;
   isBlocked: boolean;
   blockedReason?: string;
+  adminRating?: number;
+  adminRatingCount?: number;
   createdAt: string;
   // Bank details
   hasBank?: boolean;
@@ -107,6 +109,8 @@ export function mapAdminUser(row: any): AdminUserRow {
     vehicleCount: Number(row.vehicle_count || 0),
     isBlocked: Boolean(row.is_blocked),
     blockedReason: row.blocked_reason || undefined,
+    adminRating: row.admin_rating !== null && row.admin_rating !== undefined ? Number(row.admin_rating) : undefined,
+    adminRatingCount: row.admin_rating_count !== null && row.admin_rating_count !== undefined ? Number(row.admin_rating_count) : undefined,
     createdAt: row.created_at || '',
     hasBank: Boolean(row.has_bank || row.bank_name || row.account_number),
     bankName: row.bank_name || undefined,

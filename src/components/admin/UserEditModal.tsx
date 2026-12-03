@@ -21,6 +21,9 @@ export function UserEditModal({
   const [profileStatus, setProfileStatus] = useState(user.profileStatus);
   const [isBlocked, setIsBlocked] = useState(Boolean(user.isBlocked));
   const [blockedReason, setBlockedReason] = useState(user.blockedReason || '');
+  const [overrideRating, setOverrideRating] = useState(user.adminRating !== undefined);
+  const [adminRating, setAdminRating] = useState(user.adminRating !== undefined ? String(user.adminRating) : '5');
+  const [adminRatingCount, setAdminRatingCount] = useState(user.adminRatingCount !== undefined ? String(user.adminRatingCount) : '1');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -40,6 +43,8 @@ export function UserEditModal({
           profileStatus,
           isBlocked,
           blockedReason: isBlocked ? (blockedReason || 'Blocked by admin') : null,
+          adminRating: overrideRating ? Number(adminRating) : null,
+          adminRatingCount: overrideRating ? Number(adminRatingCount) : null,
         },
       });
       onSaved({
@@ -52,6 +57,8 @@ export function UserEditModal({
         profileStatus: row.profile_status || profileStatus,
         isBlocked: Boolean(row.is_blocked !== undefined ? row.is_blocked : isBlocked),
         blockedReason: row.blocked_reason || undefined,
+        adminRating: row.admin_rating !== null && row.admin_rating !== undefined ? Number(row.admin_rating) : undefined,
+        adminRatingCount: row.admin_rating_count !== null && row.admin_rating_count !== undefined ? Number(row.admin_rating_count) : undefined,
       });
     } catch (err: any) {
       setError(err?.message || 'Could not save user.');
@@ -99,6 +106,51 @@ export function UserEditModal({
             <option value="rejected">Rejected</option>
           </select>
         </label>
+
+        <div className="rounded-2xl border border-[#EBE5D8] bg-[#FAF6EE] p-3.5 space-y-2">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs font-extrabold text-[#1C1C1C]">Rating override</p>
+              <p className="text-[11px] text-[#6B6B6B]">Set a star rating for this partner's cars/tours, overriding the real average</p>
+            </div>
+            <label className="relative inline-flex cursor-pointer items-center">
+              <input
+                type="checkbox"
+                checked={overrideRating}
+                onChange={(e) => setOverrideRating(e.target.checked)}
+                className="peer sr-only"
+              />
+              <div className="h-6 w-11 rounded-full bg-neutral-300 peer-checked:bg-[#F15A24] after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full" />
+            </label>
+          </div>
+          {overrideRating && (
+            <div className="grid grid-cols-2 gap-2">
+              <label className="block text-[11px] font-extrabold uppercase text-[#8A8478]">
+                Rating (0-5)
+                <input
+                  type="number"
+                  min={0}
+                  max={5}
+                  step={0.1}
+                  value={adminRating}
+                  onChange={(e) => setAdminRating(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[#EBE5D8] bg-white px-3 py-2 text-xs font-bold text-[#1C1C1C]"
+                />
+              </label>
+              <label className="block text-[11px] font-extrabold uppercase text-[#8A8478]">
+                Review count
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={adminRatingCount}
+                  onChange={(e) => setAdminRatingCount(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[#EBE5D8] bg-white px-3 py-2 text-xs font-bold text-[#1C1C1C]"
+                />
+              </label>
+            </div>
+          )}
+        </div>
 
         <div className="rounded-2xl border border-red-200 bg-red-50/50 p-3.5 space-y-2">
           <div className="flex items-center justify-between">
