@@ -54,7 +54,7 @@ export function AdminLoginPage({ onLoginSuccess }: AdminLoginPageProps) {
   };
 
   return (
-    <div className="h-screen overflow-y-auto bg-[#F3EEE4] lg:grid lg:grid-cols-2 lg:overflow-hidden font-sans">
+    <div className="min-h-[100dvh] lg:h-[100dvh] overflow-y-auto bg-[#F3EEE4] lg:grid lg:grid-cols-2 lg:overflow-hidden font-sans">
       {/* Left side: ONLY BIG LOGO */}
       <aside className="relative hidden overflow-hidden bg-[#1C1C1C] px-10 py-10 text-white lg:flex lg:h-screen lg:flex-col lg:items-center lg:justify-center">
         {/* Subtle orange ambient glow */}

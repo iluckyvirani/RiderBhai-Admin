@@ -25,6 +25,7 @@ import {
   Images,
   Layers,
   Star,
+  Download,
 } from 'lucide-react';
 import { Logo } from './components/common/Logo';
 import { AdminLoginPage } from './components/auth/AdminLoginPage';
@@ -55,6 +56,8 @@ import { useNewDealAlerts } from './hooks/useNewDealAlerts';
 import { NewDealAlertPopup } from './components/common/NewDealAlertPopup';
 import { useNewTourAlerts } from './hooks/useNewTourAlerts';
 import { NewTourAlertPopup } from './components/common/NewTourAlertPopup';
+import { usePwaInstall } from './hooks/usePwaInstall';
+import { InstallAppBanner } from './components/common/InstallAppBanner';
 
 export type { AdminTab };
 
@@ -115,6 +118,7 @@ export function App() {
   }, []);
   const { current: dealAlert, dismiss: dismissDealAlert } = useNewDealAlerts(Boolean(adminUser));
   const { current: tourAlert, dismiss: dismissTourAlert } = useNewTourAlerts(Boolean(adminUser));
+  const pwa = usePwaInstall();
 
   useEffect(() => {
     const boot = async () => {
@@ -216,10 +220,17 @@ export function App() {
     settings: 'Settings',
   };
 
+  const mobileQuickTabs: { id: AdminTab; label: string; icon: typeof Car }[] = [
+    { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
+    { id: 'kyc', label: 'KYC', icon: ShieldCheck },
+    { id: 'deals', label: 'Inquiries', icon: Phone },
+    { id: 'live-cars', label: 'Live Cars', icon: Radio },
+  ];
+
   return (
-    <div className="h-screen bg-[#F4F1EA] text-[#1C1C1C] flex font-sans overflow-hidden">
+    <div className="h-[100dvh] bg-[#F4F1EA] text-[#1C1C1C] flex font-sans overflow-hidden">
       {(dealAlert || tourAlert) && (
-        <div className="fixed top-4 right-4 z-[80] w-full max-w-sm flex flex-col gap-3">
+        <div className="fixed top-4 left-4 right-4 sm:left-auto sm:right-4 z-[80] sm:w-full sm:max-w-sm flex flex-col gap-3">
           {dealAlert && (
             <NewDealAlertPopup
               deal={dealAlert}
@@ -245,17 +256,23 @@ export function App() {
       )}
 
       {sidebarOpen && (
-        <div onClick={() => setSidebarOpen(false)} className="fixed inset-0 z-40 bg-black/60 lg:hidden" />
+        <div
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-[1px] lg:hidden transition-opacity"
+        />
       )}
 
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-[#1C1C1C] text-white flex flex-col border-r border-white/10 h-screen lg:static lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed top-0 bottom-0 left-0 z-50 w-72 max-w-[85vw] bg-[#1C1C1C] text-white flex flex-col border-r border-white/10 h-[100dvh] transition-transform duration-300 ease-out lg:static lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
       >
-        <div className="p-6 border-b border-white/10 flex items-center justify-between">
+        <div className="p-5 sm:p-6 border-b border-white/10 flex items-center justify-between pt-[max(1.25rem,env(safe-area-inset-top))]">
           <button
             type="button"
-            onClick={() => setActiveTab('dashboard')}
+            onClick={() => {
+              setActiveTab('dashboard');
+              setSidebarOpen(false);
+            }}
             className="flex items-center gap-3 text-left active-press"
             title="Go to Admin Dashboard"
           >
@@ -264,11 +281,11 @@ export function App() {
               Live
             </span>
           </button>
-          <button type="button" onClick={() => setSidebarOpen(false)} className="lg:hidden p-1">
+          <button type="button" onClick={() => setSidebarOpen(false)} className="lg:hidden p-2 rounded-xl hover:bg-white/10" aria-label="Close navigation menu">
             <X className="w-5 h-5" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-4 py-5 space-y-1.5">
+        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-1.5">
           {menu.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -280,29 +297,45 @@ export function App() {
                   setActiveTab(item.id);
                   setSidebarOpen(false);
                 }}
-                className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold ${isActive ? 'bg-[#F15A24] text-white' : 'text-white/70 hover:bg-white/10'
+                className={`w-full flex items-center gap-2.5 px-3 py-3 lg:py-2.5 rounded-xl text-xs font-bold transition-colors ${isActive ? 'bg-[#F15A24] text-white' : 'text-white/70 hover:bg-white/10'
                   }`}
               >
-                <Icon className="w-4 h-4" />
-                {item.label}
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="truncate">{item.label}</span>
               </button>
             );
           })}
         </div>
+        {!pwa.isStandalone && (
+          <div className="p-4 border-t border-white/10 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <button
+              type="button"
+              onClick={() => {
+                setSidebarOpen(false);
+                pwa.triggerInstall();
+              }}
+              className="w-full py-2.5 px-3 rounded-xl brand-gradient text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm active-press"
+            >
+              <Download className="w-4 h-4" />
+              <span>Install Mobile App</span>
+            </button>
+          </div>
+        )}
       </aside>
 
-      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
-        <header className="sticky top-0 z-30 bg-white/95 border-b border-[#EBE5D8] px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 h-[100dvh] overflow-hidden">
+        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-[#EBE5D8] px-3 sm:px-6 py-2.5 sm:py-3.5 pt-[max(0.625rem,env(safe-area-inset-top))] flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-xl bg-[#FAF6EE] border border-[#EBE5D8]"
+              className="lg:hidden p-2 rounded-xl bg-[#FAF6EE] border border-[#EBE5D8] active-press shrink-0"
+              aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="truncate">
-              <h1 className="text-base sm:text-lg font-extrabold truncate">{titles[activeTab]}</h1>
+              <h1 className="text-sm sm:text-lg font-extrabold truncate">{titles[activeTab]}</h1>
               <p className="text-[11px] text-[#6B6B6B] hidden sm:block">
                 {activeTab === 'dashboard'
                   ? 'Charts for KYC, listings, inquiries, chats and payments'
@@ -310,10 +343,21 @@ export function App() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-2.5 bg-white border border-[#EBE5D8] rounded-2xl px-3.5 py-1.5 shadow-2xs">
-              <div className="w-8 h-8 rounded-full bg-[#FFF0EB] text-[#F15A24] flex items-center justify-center">
-                <User className="w-4 h-4" />
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {!pwa.isStandalone && (
+              <button
+                type="button"
+                onClick={pwa.triggerInstall}
+                className="lg:hidden py-2 px-2.5 bg-[#1C1C1C] text-white text-[11px] font-extrabold rounded-xl flex items-center gap-1 active-press"
+                title="Install Admin App"
+              >
+                <Download className="w-3.5 h-3.5 text-[#F15A24]" />
+                <span>App</span>
+              </button>
+            )}
+            <div className="hidden xs:flex sm:flex items-center gap-2.5 bg-white border border-[#EBE5D8] rounded-2xl px-2.5 sm:px-3.5 py-1.5 shadow-2xs">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#FFF0EB] text-[#F15A24] flex items-center justify-center">
+                <User className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </div>
               <div className="hidden sm:block">
                 <p className="text-xs font-extrabold leading-tight text-[#1C1C1C]">{adminUser.name || 'Ride Bhai Admin'}</p>
@@ -323,15 +367,26 @@ export function App() {
             <button
               type="button"
               onClick={handleLogout}
-              className="py-2 px-3.5 bg-[#FFF0EB] text-[#D64545] text-xs font-extrabold rounded-2xl border border-[#FFD8CB] flex items-center gap-1.5"
+              title="Sign Out"
+              className="py-2 px-2.5 sm:px-3.5 bg-[#FFF0EB] text-[#D64545] text-xs font-extrabold rounded-xl sm:rounded-2xl border border-[#FFD8CB] flex items-center gap-1.5 active-press"
             >
               <LogOut className="w-3.5 h-3.5" />
-              Sign Out
+              <span className="hidden sm:inline">Sign Out</span>
             </button>
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-8">
+        <InstallAppBanner
+          showBanner={pwa.showBanner}
+          showGuide={pwa.showIosGuide}
+          isIos={pwa.isIos}
+          hasNativePrompt={pwa.hasNativePrompt}
+          onInstall={pwa.triggerInstall}
+          onDismissBanner={pwa.dismissBanner}
+          onCloseGuide={() => pwa.setShowIosGuide(false)}
+        />
+
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 lg:p-8 pb-24 lg:pb-8">
           {activeTab === 'dashboard' ? (
             <AdminOpsHome
               onOpen={(tab, kind) => {
@@ -340,7 +395,7 @@ export function App() {
               }}
             />
           ) : (
-            <div className="bg-white rounded-3xl p-5 sm:p-8 border border-[#EBE5D8] shadow-card">
+            <div className="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 lg:p-8 border border-[#EBE5D8] shadow-card overflow-x-auto">
               {activeTab === 'kyc' && <KycDesk kind={kycKind} onKindChange={setKycKind} />}
               {activeTab === 'users-verified' && <AllUsersView verifiedOnly />}
               {activeTab === 'drivers-verified' && <AllDriversView verifiedOnly />}
@@ -370,6 +425,38 @@ export function App() {
             </div>
           )}
         </main>
+
+        {/* Mobile Bottom Navigation Bar */}
+        <nav
+          aria-label="Mobile quick navigation"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#EBE5D8] px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"
+        >
+          {mobileQuickTabs.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`flex flex-col items-center justify-center gap-0.5 py-1 px-3 rounded-xl text-[10px] font-extrabold transition-colors active-press ${
+                  isActive ? 'text-[#F15A24]' : 'text-[#6B6B6B]'
+                }`}
+              >
+                <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.5]' : ''}`} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            className="flex flex-col items-center justify-center gap-0.5 py-1 px-3 rounded-xl text-[10px] font-extrabold text-[#6B6B6B] active-press"
+          >
+            <Menu className="w-5 h-5" />
+            <span>More</span>
+          </button>
+        </nav>
       </div>
     </div>
   );

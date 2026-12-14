@@ -3,6 +3,13 @@
 @tailwind utilities;
 
 @layer base {
+  html,
+  body {
+    height: 100dvh;
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     @apply bg-[#F4F1EA] text-[#1C1C1C] antialiased selection:bg-[#F15A24] selection:text-white;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
